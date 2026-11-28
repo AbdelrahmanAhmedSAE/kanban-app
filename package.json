@@ -1,4 +1,26 @@
 {
   "name": "kanban",
-  "private": true
+  "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ],
+    "ignoredBuiltDependencies": [
+      "@swc/core"
+    ]
+  },
+  "scripts": {
+    "dev": "pnpm dev:db && pnpm -r build && pnpm run '/^dev:(api|web|contracts)$/' --parallel",
+    "dev:db": "docker compose -f docker-compose.dev.yml up -d --wait",
+    "dev:api": "pnpm --filter @kanban/api dev",
+    "dev:web": "pnpm --filter @kanban/web dev",
+    "dev:contracts": "pnpm --filter @kanban/contracts dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "format": "pnpm -r format",
+    "db:generate": "pnpm --filter @kanban/api db:generate",
+    "db:migrate": "pnpm --filter @kanban/api db:migrate"
+  }
 }

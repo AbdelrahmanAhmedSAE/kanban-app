@@ -1,5 +1,8 @@
 packages:
   - "apps/*"
   - "packages/*"
-allowBuilds:
-  '@swc/core': false
+
+ignoredBuiltDependencies:
+  - "@swc/core"
+  - sharp
+  - unrs-resolver
