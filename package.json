@@ -11,16 +11,17 @@
     ]
   },
   "scripts": {
-    "dev": "pnpm dev:db && pnpm -r build && pnpm run '/^dev:(api|web|contracts)$/' --parallel",
-    "dev:db": "docker compose -f docker-compose.dev.yml up -d --wait",
-    "dev:api": "pnpm --filter @kanban/api dev",
-    "dev:web": "pnpm --filter @kanban/web dev",
-    "dev:contracts": "pnpm --filter @kanban/contracts dev",
+    "db:up": "docker compose --env-file apps/api/.env up -d --wait",
+    "db:down": "docker compose --env-file apps/api/.env down",
+    "db:reset": "docker compose --env-file apps/api/.env down -v",
+    "db:psql": "docker compose --env-file apps/api/.env exec postgres sh -c 'psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"'",
+    "dev": "pnpm db:up && pnpm dev:app",
+    "dev:app": "pnpm --filter @repo/contracts build && pnpm -r --parallel dev",
     "build": "pnpm -r build",
-    "typecheck": "pnpm -r typecheck",
-    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r --parallel --no-bail typecheck",
+    "lint": "pnpm -r --parallel --no-bail lint",
     "format": "pnpm -r format",
-    "db:generate": "pnpm --filter @kanban/api db:generate",
-    "db:migrate": "pnpm --filter @kanban/api db:migrate"
+    "format:check": "pnpm -r --parallel --no-bail format:check",
+    "check": "pnpm typecheck && pnpm lint && pnpm format:check"
   }
 }

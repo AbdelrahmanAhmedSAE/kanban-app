@@ -1,117 +1,158 @@
 # Kanban
 
-A lightweight, self-hosted Kanban board for personal project management.
-Solo project; the requirements live in `docs/prd.md` and the decisions in
-`docs/adr/`.
+A personal Kanban board for managing my own work: boards, columns and cards, with drag and drop.
 
-## Stack
+It is built for a single user (me), so the goal is a fast, focused tool rather than a team product.
+A card is one unit of work the size of a user story, and a new board starts with four columns:
+**Backlog**, **To Do**, **In Progress** and **Done**.
 
-TypeScript everywhere, in one pnpm workspace monorepo:
+## Status
 
-- `apps/web` — Next.js (App Router), TailwindCSS, Biome
-- `apps/api` — NestJS 12 (ESM), Drizzle, PostgreSQL 18, Pino, Oxlint + Prettier
-- `packages/contracts` — shared Zod schemas, the source of truth at the API boundary
-- `packages/config` — the shared base `tsconfig`
+> **Early development.** The foundation is in place (monorepo, API and web skeletons, local database,
+> tooling). There are no user-facing features yet.
 
-Why: `STACK.md`, `ARCHITECTURE.md`, `CONVENTIONS.md`, `DATABASE.md`, `docs/adr/`.
+| Epic | Scope                         | Status      |
+| ---- | ----------------------------- | ----------- |
+| E1   | Foundation and authentication | In progress |
+| E2   | Boards, columns and cards     | Planned     |
+| E3   | Drag and drop with ordering   | Planned     |
+| E4   | Card details                  | Planned     |
+| E5   | Polish and data               | Planned     |
 
-## Requirements
+The **MVP is E1 to E3**.
 
-- Node.js 22 or newer
-- pnpm 10 (`corepack enable`)
-- Docker (for the local PostgreSQL)
+## Tech stack
+
+| Area        | Tools                                                                               |
+| ----------- | ----------------------------------------------------------------------------------- |
+| Frontend    | Next.js (App Router), React, Tailwind CSS                                           |
+| Backend     | NestJS 12 (ESM), Zod                                                                |
+| Database    | PostgreSQL 18 (via Docker Compose). Drizzle ORM is planned                          |
+| Shared code | `@repo/contracts`: Zod schemas and inferred types used by both apps                 |
+| Tooling     | pnpm workspaces, TypeScript, SWC, Biome (web, contracts), Oxlint and Prettier (api) |
+
+## Architecture
+
+```text
+Browser ──► Next.js (web, :3000) ──/api/*──► NestJS (api, :3001) ──► PostgreSQL (:5432)
+                  │                                  │
+                  └────────── @repo/contracts ───────┘
+                         (shared Zod schemas)
+```
+
+- The browser only talks to the web origin. Next.js forwards `/api/*` to the API, so the (planned) auth cookie
+  stays same-site.
+- `web` and `api` never import from each other. Everything they share lives in `packages/contracts`.
+- The reasoning behind these choices is recorded in [`docs/adr/`](docs/adr/).
 
 ## Getting started
 
-```sh
+### Prerequisites
+
+- **Node.js** 20.9 or newer (the current LTS is recommended)
+- **pnpm** 10 or newer
+- **Docker** with Compose v2, running
+- Free ports: `3000` (web), `3001` (api) and `5432` (PostgreSQL)
+
+### Quick start
+
+```bash
+git clone <repository-url>
+cd kanban-app
 pnpm install
 pnpm dev
 ```
 
-`pnpm dev` is the one command: it creates `.env` from `.env.example` on first
-run, starts the PostgreSQL container, builds `contracts`, and runs `api`,
-`web`, and the `contracts` watch in parallel.
+`pnpm dev` starts the local database, builds `@repo/contracts` once, then runs `contracts`, `api` and `web`
+in watch mode. When the logs settle:
 
-When everything is up:
+- Web: <http://localhost:3000>
+- Health check through the proxy: `curl http://localhost:3000/api/health` (returns a JSON body with `status: "ok"`)
 
-| URL | What |
-|---|---|
-| `http://localhost:3000` | web (Next.js) |
-| `http://localhost:3000/api/health` | api through the same-site proxy |
-| `http://localhost:3001/api/health` | api directly |
+Stop everything with `Ctrl+C`. The database container keeps running, so stop it with `pnpm db:down`.
 
-The proxy is the only path the browser uses (ADR-0003), so the auth cookie
-behaves the same locally as in production.
+To work without the database (for example on the frontend only), use `pnpm dev:app` instead.
+
+### Environment variables
+
+Each app has its own `.env.example`. Copy it to `.env` and adjust the values if needed. `.env` files are never committed.
+
+| Variable                                            | App | Default                 | Purpose                                                                                                 |
+| --------------------------------------------------- | --- | ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `PORT`                                              | api | `3001`                  | Port the API listens on                                                                                 |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | api | see `.env.example`      | Credentials for the local database container                                                            |
+| `DATABASE_URL`                                      | api | see `.env.example`      | Connection string (used from the database story onwards). Keep it in sync with the three values above   |
+| `API_URL`                                           | web | `http://localhost:3001` | Where Next.js forwards `/api/*`. Optional: copy `apps/web/.env.example` only if you change the API port |
+
+The database variables live in `apps/api/.env`, and the `db:*` scripts read them from there.
 
 ## Scripts
 
-Run from the repo root unless noted.
+Run everything from the repository root.
 
-| Script | What it does |
-|---|---|
-| `pnpm dev` | db + contracts build + api/web/contracts in parallel |
-| `pnpm dev:db` | PostgreSQL container only (`docker compose -f docker-compose.dev.yml up -d --wait`) |
-| `pnpm build` | builds `contracts` first, then `api` and `web` (dependency order) |
-| `pnpm typecheck` | `tsc` in every package |
-| `pnpm lint` | Biome (`web`), Oxlint (`api`, `contracts`) |
-| `pnpm format` | Biome write (`web`), Prettier write (`api`, `contracts`) |
-| `pnpm db:generate` | generates a migration from the Drizzle schema |
-| `pnpm db:migrate` | applies the pending migrations |
+| Command             | What it does                                               |
+| ------------------- | ---------------------------------------------------------- |
+| `pnpm dev`          | Database, then `contracts`, `api` and `web` in watch mode  |
+| `pnpm dev:app`      | Same as `dev` without starting the database                |
+| `pnpm build`        | Builds every package, `contracts` first                    |
+| `pnpm check`        | `typecheck`, `lint` and `format:check` across all packages |
+| `pnpm typecheck`    | TypeScript type checking                                   |
+| `pnpm lint`         | Linting                                                    |
+| `pnpm format`       | Formats the code                                           |
+| `pnpm format:check` | Verifies formatting without changing files                 |
+| `pnpm db:up`        | Starts PostgreSQL and waits until it is healthy            |
+| `pnpm db:down`      | Stops PostgreSQL (data is kept)                            |
+| `pnpm db:reset`     | Stops PostgreSQL and **deletes its data**                  |
+| `pnpm db:psql`      | Opens a `psql` session in the database container           |
 
-## Folder structure
+To run a script in one package: `pnpm --filter @repo/api <script>`.
 
+## Project structure
+
+```text
+.
+├── apps
+│   ├── api              # NestJS REST API
+│   │   └── src
+│   │       ├── config   # environment loading and validation (Zod)
+│   │       └── modules  # one folder per feature
+│   └── web              # Next.js frontend
+│       └── src/app      # routes
+├── packages
+│   ├── config           # shared base tsconfig
+│   └── contracts        # shared Zod schemas and types
+├── docs
+│   ├── adr              # architecture decision records
+│   └── prd.md           # product requirements
+├── compose.yaml         # local PostgreSQL
+└── pnpm-workspace.yaml
 ```
-repo/
-├─ apps/
-│  ├─ web/            # Next.js (App Router)
-│  │  └─ src/
-│  │     ├─ app/          # Routes only
-│  │     ├─ features/     # One folder per feature (created when needed)
-│  │     ├─ components/   # ui/ (Shadcn) and shared/
-│  │     └─ lib/          # http-client, ActionResult, utils
-│  └─ api/            # NestJS 12 (ESM)
-│     └─ src/
-│        ├─ modules/      # One folder per feature
-│        ├─ database/     # Drizzle: schema/, migrations in ../drizzle
-│        ├─ common/       # guards, filters, interceptors, exceptions
-│        ├─ config/       # env loading, validated with Zod
-│        ├─ app.module.ts
-│        └─ main.ts
-├─ packages/
-│  ├─ contracts/      # Zod schemas, built dist consumed by web and api
-│  └─ config/         # base tsconfig only
-├─ scripts/           # dev tooling (ensure-env.mjs)
-├─ docker-compose.dev.yml
-└─ .env.example
-```
 
-Dependency direction: `apps/*` → `packages/*`; never the reverse; `web` and
-`api` never import from each other. See `ARCHITECTURE.md` section 2.
+## Development workflow
 
-## Environment variables
+- Work is planned in GitHub Issues and Projects. An epic is an issue labeled `epic`, a story is a sub-issue
+  labeled `story` (the board card), and tasks are a checklist inside the story.
+- The board has four columns (Backlog, To Do, In Progress, Done) with a work-in-progress limit of 2.
+- Short-lived branches, one pull request per story that closes its issue (`Closes #N`), squash merge into a
+  protected `main`.
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org/).
+- Run `pnpm check` before opening a pull request.
 
-Copied from `.env.example` by `pnpm dev`; validated at startup by
-`apps/api/src/config/env.schema.ts`, which fails the boot with a clear
-message if anything is missing.
+## Troubleshooting
 
-| Variable | Used by | Meaning |
-|---|---|---|
-| `API_PORT` | api | port NestJS listens on (default `3001`) |
-| `NODE_ENV` | api | `development` (default), `test`, `production` |
-| `JWT_SECRET` | api | signing secret, at least 32 characters (ADR-0003) |
-| `JWT_EXPIRES_IN` | api | access token lifetime, `7d` (ADR-0003) |
-| `DATABASE_URL` | api | PostgreSQL connection string |
-| `API_INTERNAL_URL` | web | rewrite target for `/api/*` (default `http://localhost:3001`) |
+| Symptom                                                               | Cause and fix                                                                                           |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `couldn't find env file .../apps/api/.env` or `node: .env: not found` | The env file is missing. Run `cp apps/api/.env.example apps/api/.env`                                   |
+| `Cannot connect to the Docker daemon`                                 | Docker is not running. Start it (Linux: `sudo systemctl start docker`)                                  |
+| `permission denied ... docker.sock`                                   | Your user is not in the `docker` group (Linux). Add it, then log out and back in                        |
+| `address already in use` on port 5432                                 | Another PostgreSQL is running. Stop it, or change the host port in `compose.yaml` and in `DATABASE_URL` |
+| `/api/health` returns an error while `localhost:3001/health` works    | The API is not on port 3001. Set `API_URL` in `apps/web/.env`                                           |
+| The database rejects a changed password                               | The password is only read when the volume is first created. Run `pnpm db:reset` (this deletes the data) |
 
-## Database workflow
+## Documentation
 
-One path only (DATABASE.md section 9): edit
-`apps/api/src/database/schema/`, run `pnpm db:generate`, **review the
-generated SQL**, then `pnpm db:migrate`. `drizzle-kit push` is forbidden,
-including locally.
-
-## Testing
-
-The test setup (Vitest, Supertest against a real PostgreSQL, React Testing
-Library) lands with the first feature module, not before, per
-CONVENTIONS.md section 1.8.
+- [Product requirements](docs/prd.md)
+- Architecture decision records:
+  - [ADR-0001: Record architecture decisions](docs/adr/0001-record-architecture-decisions.md)
+  - [ADR-0002: Next.js and NestJS in a pnpm monorepo](docs/adr/0002-stack-nextjs-nestjs-monorepo.md)
+  - [ADR-0003: Authentication](docs/adr/0003-authentication.md)

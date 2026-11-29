@@ -13,6 +13,9 @@
     "dist"
   ],
   "scripts": {
+    "lint": "biome check",
+    "format": "biome check --write",
+    "format:check": "biome format",
     "build": "swc src -d dist --strip-leading-paths",
     "dev": "swc src -d dist --strip-leading-paths --watch",
     "typecheck": "tsc"
@@ -21,6 +24,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.4.2",
     "@swc/cli": "^0.8.2",
     "@swc/core": "^1.16.22",
     "typescript": "^7.0.2"

@@ -3,6 +3,9 @@ lerna-debug.log*
 # OS
 .DS_Store
 
+# dependencies
+node_modules/
+
 # Tests
 /coverage
 /.nyc_output
