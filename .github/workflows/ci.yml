@@ -35,4 +35,6 @@ jobs:
 
       # Same commands as local development: the scripts live in package.json only.
       - run: pnpm check
+      - run: pnpm test
+      - run: pnpm test:e2e
       - run: pnpm build

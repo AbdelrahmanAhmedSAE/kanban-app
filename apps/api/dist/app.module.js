@@ -11,14 +11,56 @@ function _ts_decorate(decorators, target, key, desc) {
     }
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 }
-import { Module } from '@nestjs/common';
+import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
+import { LoggerModule } from 'nestjs-pino';
 import { HealthModule } from './modules/health/health.module.js';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
+import { GlobalExceptionsFilter } from './common/filters/global-exception.filter.js';
+import { validationExceptionFactory } from './common/exceptions/validation-exception.factory.js';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 export class AppModule {
 }
 AppModule = _ts_decorate([
     Module({
         imports: [
+            ConfigModule.forRoot({
+                isGlobal: true,
+                envFilePath: '.env'
+            }),
+            LoggerModule.forRootAsync({
+                inject: [
+                    ConfigService
+                ],
+                useFactory: (configService)=>({
+                        pinoHttp: {
+                            level: configService.get('LOG_LEVEL'),
+                            // Never log a token or a cookie.
+                            redact: [
+                                'req.headers.authorization',
+                                'req.headers.cookie',
+                                'res.headers["set-cookie"]'
+                            ]
+                        }
+                    })
+            }),
             HealthModule
+        ],
+        providers: [
+            {
+                provide: APP_FILTER,
+                useClass: GlobalExceptionsFilter
+            },
+            {
+                provide: APP_INTERCEPTOR,
+                useClass: ResponseInterceptor
+            },
+            {
+                provide: APP_PIPE,
+                useValue: new StandardSchemaValidationPipe({
+                    exceptionFactory: validationExceptionFactory
+                })
+            }
         ]
     })
 ], AppModule);

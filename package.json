@@ -1,7 +1,7 @@
 {
   "name": "kanban",
   "private": true,
-  "packageManager": "pnpm@10.34.9",
+  "packageManager": "pnpm@12.23.0",
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
@@ -18,6 +18,8 @@
     "dev": "pnpm db:up && pnpm dev:app",
     "dev:app": "pnpm --filter @repo/contracts build && pnpm -r --parallel dev",
     "build": "pnpm -r build",
+    "test": "pnpm --filter @repo/contracts build && pnpm -r --no-bail test",
+    "test:e2e": "pnpm --filter @repo/contracts build && pnpm -r --no-bail test:e2e",
     "typecheck": "pnpm -r --parallel --no-bail typecheck",
     "lint": "pnpm -r --parallel --no-bail lint",
     "format": "pnpm -r format",
