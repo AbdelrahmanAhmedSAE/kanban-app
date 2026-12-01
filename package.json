@@ -1,7 +1,7 @@
 {
   "name": "kanban",
   "private": true,
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.25.1",
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
@@ -15,6 +15,10 @@
     "db:down": "docker compose --env-file apps/api/.env down",
     "db:reset": "docker compose --env-file apps/api/.env down -v",
     "db:psql": "docker compose --env-file apps/api/.env exec postgres sh -c 'psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"'",
+    "db:generate": "pnpm --filter @repo/api db:generate",
+    "db:migrate": "pnpm --filter @repo/api db:migrate",
+    "db:seed": "pnpm --filter @repo/api db:seed",
+    "db:fresh": "pnpm db:reset && pnpm db:up && pnpm db:migrate && pnpm db:seed",
     "dev": "pnpm db:up && pnpm dev:app",
     "dev:app": "pnpm --filter @repo/contracts build && pnpm -r --parallel dev",
     "build": "pnpm -r build",
