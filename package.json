@@ -6,7 +6,10 @@
     "build": "pnpm -r run build",
     "lint": "pnpm -r run lint",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint",
+    "test": "pnpm -r run test",
+    "test:e2e": "pnpm -r run test:e2e"
   },
   "devDependencies": {
     "prettier": "^3.4.2"
