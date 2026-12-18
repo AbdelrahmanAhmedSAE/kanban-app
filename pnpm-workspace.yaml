@@ -1,0 +1,7 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+
+catalog:
+  prettier: ^3.4.2
+  eslint: ^10

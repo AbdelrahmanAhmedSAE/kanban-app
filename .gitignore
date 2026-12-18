@@ -1,0 +1,21 @@
+# dependencies
+node_modules
+.pnpm-store
+
+# build output
+dist
+.next
+out
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# env (ما نرفعش الأسرار)
+.env
+.env.*
+!.env.example
+
+# logs / OS / editor
+*.log
+.DS_Store
+.idea
