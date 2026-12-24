@@ -5,7 +5,7 @@ describe('envSchema', () => {
   it('applies the defaults when nothing is set', () => {
     expect(envSchema.parse({})).toEqual({
       NODE_ENV: 'development',
-      PORT: 3000,
+      PORT: 8000,
     });
   });
 
