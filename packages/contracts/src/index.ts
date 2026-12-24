@@ -1,3 +1,1 @@
-export type HealthResponse = {
-  status: 'ok';
-};
+export { ErrorCode, type ApiErrorResponse, type FieldErrors } from './error.js';
