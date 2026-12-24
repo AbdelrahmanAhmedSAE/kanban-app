@@ -14,11 +14,14 @@ export const ErrorCode = {
 
 export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
 
+/** Field path -> error codes, for example { "title": ["too_small"] }. The web app writes the text. */
+export type FieldErrors = Record<string, string[]>;
+
 /** The single error body shape of the API. */
 export interface ApiErrorResponse {
   statusCode: number;
   code: ErrorCode;
   details?: {
-    fields?: Record<string, string[]>;
+    fields?: FieldErrors;
   };
 }

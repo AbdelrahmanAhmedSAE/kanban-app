@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GlobalExceptionFilter } from './global-exception.filter.js';
+import { ValidationException } from '../exceptions/validation.exception.js';
 
 function createHost() {
   const json = vi.fn();
@@ -85,5 +86,18 @@ describe('GlobalExceptionFilter', (): void => {
       code: 'INTERNAL_ERROR',
     });
     expect(logError).toHaveBeenCalled();
+  });
+
+  it('returns the failing fields of a ValidationException', () => {
+    const { host, status, json } = createHost();
+
+    filter.catch(new ValidationException({ title: ['too_small'] }), host);
+
+    expect(status).toHaveBeenCalledWith(400);
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 400,
+      code: 'VALIDATION_FAILED',
+      details: { fields: { title: ['too_small'] } },
+    });
   });
 });

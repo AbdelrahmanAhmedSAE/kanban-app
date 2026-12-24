@@ -1,1 +1,1 @@
-export { ErrorCode, type ApiErrorResponse } from './error.js';
+export { ErrorCode, type ApiErrorResponse, type FieldErrors } from './error.js';

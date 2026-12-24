@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { ErrorCode, type ApiErrorResponse } from '@repo/contracts';
 import type { Response } from 'express';
+import { ValidationException } from '../exceptions/validation.exception.js';
 
 const CODE_BY_STATUS: Partial<Record<number, ErrorCode>> = {
   [HttpStatus.BAD_REQUEST]: ErrorCode.BAD_REQUEST,
@@ -29,6 +30,16 @@ export class GlobalExceptionFilter implements ExceptionFilter {
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const response = host.switchToHttp().getResponse<Response>();
+
+    if (exception instanceof ValidationException) {
+      response.status(HttpStatus.BAD_REQUEST).json({
+        statusCode: HttpStatus.BAD_REQUEST,
+        code: ErrorCode.VALIDATION_FAILED,
+        details: { fields: exception.fields },
+      } satisfies ApiErrorResponse);
+
+      return;
+    }
 
     if (exception instanceof HttpException) {
       const statusCode = exception.getStatus();
