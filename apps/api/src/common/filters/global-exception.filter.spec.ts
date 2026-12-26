@@ -20,7 +20,9 @@ function createHost() {
 }
 
 describe('GlobalExceptionFilter', (): void => {
-  const filter = new GlobalExceptionFilter();
+  const filter = new GlobalExceptionFilter({
+    get: () => 'devalopment',
+  } as never);
 
   afterEach(() => {
     vi.restoreAllMocks();
@@ -99,5 +101,38 @@ describe('GlobalExceptionFilter', (): void => {
       code: 'VALIDATION_FAILED',
       details: { fields: { title: ['too_small'] } },
     });
+  });
+
+  it('logs only safe fields of a database error in production', () => {
+    const logError = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => {});
+    const productionFilter = new GlobalExceptionFilter({
+      get: () => 'production',
+    } as never);
+    const { host, status, json } = createHost();
+    const error = Object.assign(
+      new Error('Failed query: insert ... params: leak@example.com'),
+      {
+        name: 'DrizzleQueryError',
+        cause: {
+          code: '23505',
+          constraint: 'users_email_unique',
+          table: 'users',
+          detail: 'Key (email)=(leak@example.com) already exists.',
+        },
+      },
+    );
+
+    productionFilter.catch(error, host);
+
+    expect(status).toHaveBeenCalledWith(500);
+    expect(json).toHaveBeenCalledWith({
+      statusCode: 500,
+      code: 'INTERNAL_ERROR',
+    });
+    expect(JSON.stringify(logError.mock.calls)).not.toContain(
+      'leak@example.com',
+    );
   });
 });

@@ -4,6 +4,12 @@
   "scripts": {
     "dev": "pnpm -r --parallel run dev",
     "build": "pnpm -r run build",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm -C apps/api run db:generate",
+    "db:migrate": "pnpm -C apps/api run db:migrate",
+    "db:fresh": "pnpm -C apps/api run db:fresh",
+    "db:check": "pnpm -C apps/api run db:check",
     "lint": "pnpm -r run lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

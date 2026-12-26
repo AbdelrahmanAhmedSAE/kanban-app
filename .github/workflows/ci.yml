@@ -38,3 +38,21 @@ jobs:
       - run: pnpm check
       - run: pnpm test
       - run: pnpm test:e2e
+      # Fails when schema.ts changed without a matching migration.
+      - run: pnpm db:check
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: kanban
+          POSTGRES_PASSWORD: kanban
+          POSTGRES_DB: kanban
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kanban -d kanban"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://kanban:kanban@localhost:5432/kanban
