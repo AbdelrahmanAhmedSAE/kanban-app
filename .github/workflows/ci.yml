@@ -38,6 +38,8 @@ jobs:
       - run: pnpm check
       - run: pnpm test
       - run: pnpm test:e2e
+      # Fails when schema.ts changed without a matching migration.
+      - run: pnpm db:check
     services:
       postgres:
         image: postgres:18
