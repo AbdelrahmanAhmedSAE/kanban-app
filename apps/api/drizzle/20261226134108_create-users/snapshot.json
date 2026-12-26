@@ -2,7 +2,7 @@
   "type": "base",
   "version": "10",
   "dialect": "postgres",
-  "id": "fa17e122-4bdd-4954-9e28-298d788694b0",
+  "id": "d1fe048f-fe67-43ba-b463-2b77e375afe6",
   "prevIds": ["00000000-0000-0000-0000-000000000000"],
   "footprints": [
     {
@@ -56,7 +56,7 @@
     {
       "schema": "public",
       "table": "users",
-      "name": "passwordHash",
+      "name": "password_hash",
       "type": "text",
       "typeSchema": null,
       "notNull": true,
@@ -69,7 +69,7 @@
     {
       "schema": "public",
       "table": "users",
-      "name": "createdAt",
+      "name": "created_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,
@@ -82,7 +82,7 @@
     {
       "schema": "public",
       "table": "users",
-      "name": "updatedAt",
+      "name": "updated_at",
       "type": "timestamp with time zone",
       "typeSchema": null,
       "notNull": true,

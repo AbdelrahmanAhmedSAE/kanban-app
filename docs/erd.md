@@ -48,8 +48,10 @@ Design notes:
 - **Timestamps** are stored in UTC (`timestamptz`) and converted at the edges.
 - **No email verification column in v1.** Emails are not verified (see Known
   limitations in the PRD).
-- **Naming.** Columns use `snake_case` in the database and `camelCase` in code;
-  Drizzle converts between them (`casing: 'snake_case'`).
+- **Naming.** Columns use `snake_case` in the database and `camelCase` in code.
+  The database name is written explicitly in the schema
+  (`passwordHash: text('password_hash')`), because Drizzle Kit does not support
+  automatic case conversion in its configuration.
 
 ## Planned relationships
 
