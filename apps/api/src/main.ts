@@ -33,4 +33,5 @@ async function bootstrap(): Promise<void> {
 
   await app.listen(config.get('PORT', { infer: true }));
 }
-await bootstrap();
+
+void bootstrap();
